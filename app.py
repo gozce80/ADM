@@ -425,8 +425,13 @@ def tab_model(hasil):
 
     terbaik = tabel.iloc[0]["Model"]
     st.subheader(f"Laporan klasifikasi model terbaik: {terbaik}")
-    st.text(classification_report(y, pred[terbaik], target_names=["Rendah (y=0)", "Tinggi (y=1)"],
-                                  zero_division=0))
+    rep = classification_report(y, pred[terbaik], target_names=["Rendah (y=0)", "Tinggi (y=1)"],
+                                zero_division=0, output_dict=True)
+    df_rep = pd.DataFrame(rep).T
+    df_rep["support"] = df_rep["support"].astype(int)
+    df_rep = df_rep.round(2).rename(columns={"precision": "Presisi", "recall": "Recall",
+                                             "f1-score": "F1-score", "support": "Jumlah"})
+    st.dataframe(df_rep, use_container_width=True)
 
     st.subheader("Kurva ROC")
     fig, ax = plt.subplots(figsize=(6, 5))
